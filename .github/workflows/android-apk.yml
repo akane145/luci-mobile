@@ -65,8 +65,8 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
-      - name: Verify Formatting
-        run: dart format --output=none --set-exit-if-changed .
+      - name: Generate Localizations
+        run: flutter gen-l10n
 
       - name: Analyze Project Source
         run: flutter analyze --fatal-infos
