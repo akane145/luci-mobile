@@ -269,9 +269,20 @@ class RouterCapabilities {
         return _requireUbus('rc', const ['init']);
 
       case RouterFeature.wakeOnLan:
-        // `luci-app-wol` is what grants `file.exec` on the etherwake path;
-        // the `etherwake` binary alone is not reachable over rpcd.
-        return _requireConfig('etherwake', 'luci-app-wol');
+        // `luci-app-wol` ships `/etc/config/etherwake` and grants `file.exec`
+        // on `/usr/bin/etherwake`. Routers that install `etherwake` directly
+        // without `luci-app-wol` have no UCI config, so allow attempting when
+        // `file.exec` is permitted and surface status 6 if rpcd refuses.
+        if (uciConfigs.contains('etherwake')) {
+          return const FeatureAvailability.available();
+        }
+        if (allows('file', 'exec')) {
+          return const FeatureAvailability.available(verified: false);
+        }
+        return const FeatureAvailability.unavailable(
+          UnavailableReason.missingPackage,
+          requiredPackage: 'luci-app-wol',
+        );
 
       case RouterFeature.systemSettings:
         // `system` is part of the base install, so the only real question is

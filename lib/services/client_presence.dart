@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:luci_mobile/models/client.dart';
 import 'package:luci_mobile/models/station_info.dart';
 
 /// What the kernel's neighbour table says about one address.
@@ -16,13 +17,21 @@ enum NeighbourState {
 
 @immutable
 class Neighbour {
-  const Neighbour({required this.ip, required this.state, this.mac});
+  const Neighbour({
+    required this.ip,
+    required this.state,
+    this.mac,
+    this.dev,
+  });
 
   final String ip;
 
   /// Normalised; absent for an entry that never resolved.
   final String? mac;
   final NeighbourState state;
+
+  /// Kernel interface name from `dev <iface>`, when present.
+  final String? dev;
 }
 
 /// Names and presence the router knows beyond its DHCP leases.
@@ -53,6 +62,10 @@ class ClientPresence {
     for (final line in output.split('\n')) {
       final words = line.trim().split(RegExp(r'\s+'));
       if (words.length < 2) continue;
+      final devIndex = words.indexOf('dev');
+      final dev = devIndex >= 0 && devIndex + 1 < words.length
+          ? words[devIndex + 1]
+          : null;
       final lladdr = words.indexOf('lladdr');
       final mac = lladdr >= 0 && lladdr + 1 < words.length
           ? StationInfo.normalizeMac(words[lladdr + 1])
@@ -67,7 +80,7 @@ class ClientPresence {
         _ => null,
       };
       if (state == null) continue;
-      out.add(Neighbour(ip: words.first, mac: mac, state: state));
+      out.add(Neighbour(ip: words.first, mac: mac, state: state, dev: dev));
     }
     return out;
   }
@@ -182,4 +195,57 @@ class ClientPresence {
   /// Whether [hostname] is the placeholder for "no name".
   static bool isUnnamed(String hostname) =>
       hostname.isEmpty || hostname == 'Unknown' || hostname == 'N/A';
+
+  /// Whether [dev] looks like a LAN bridge/interface rather than a WAN uplink.
+  ///
+  /// Conservative when [dev] is absent (null) so synthetic entries without an
+  /// interface name still participate.
+  static bool isLanDevice(String? dev) {
+    if (dev == null || dev.isEmpty) return true;
+    final lower = dev.toLowerCase();
+    return lower == 'br-lan' ||
+        lower.startsWith('br-lan.') ||
+        lower.startsWith('lan');
+  }
+
+  /// Adds ARP-only devices (static-IP hosts without a DHCP lease) to [clients],
+  /// skipping WAN interfaces and unresolved or failed entries.
+  ///
+  /// When the same MAC appears multiple times (e.g. a STALE old entry followed
+  /// by a REACHABLE current one), the REACHABLE entry wins for both online
+  /// state and IP address.
+  static void mergeNeighbourClients(
+    Map<String, Client> clients,
+    ClientPresence presence,
+  ) {
+    final table = presence.neighbours;
+    if (table == null) return;
+    final existingMacs = clients.keys.toSet();
+    for (final entry in table) {
+      final mac = entry.mac;
+      if (mac == null || mac.isEmpty) continue;
+      if (entry.state == NeighbourState.gone) continue;
+      if (!isLanDevice(entry.dev)) continue;
+      final macNorm = StationInfo.normalizeMac(mac);
+      if (existingMacs.contains(macNorm)) continue;
+
+      final previous = clients[macNorm];
+      final entryOnline = entry.state == NeighbourState.present ? true : null;
+      if (previous != null) {
+        if (previous.isOnline != true && entryOnline == true) {
+          clients[macNorm] = previous.copyWith(
+            ipAddress: entry.ip,
+            isOnline: true,
+          );
+        }
+        continue;
+      }
+      clients[macNorm] = Client.fromNeighbour(
+        ipAddress: entry.ip,
+        macAddress: macNorm,
+        hostname: presence.nameFor(macNorm),
+        isOnline: entryOnline,
+      );
+    }
+  }
 }
