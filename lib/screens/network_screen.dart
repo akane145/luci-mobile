@@ -8,6 +8,7 @@ import 'package:luci_mobile/screens/addons_screen.dart';
 import 'package:luci_mobile/screens/clash_screen.dart';
 import 'package:luci_mobile/screens/firewall_screen.dart';
 import 'package:luci_mobile/screens/interfaces_screen.dart';
+import 'package:luci_mobile/screens/router_web_screen.dart';
 import 'package:luci_mobile/screens/wifi_scan_screen.dart';
 import 'package:luci_mobile/screens/wireless_screen.dart';
 import 'package:luci_mobile/state/app_state_provider.dart';
@@ -115,6 +116,18 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen> {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const ClashScreen(),
+                    ),
+                  ),
+                ),
+                LuciHubTile(
+                  icon: Icons.language_outlined,
+                  title: l10n.routerWebLuciTitle,
+                  subtitle: l10n.routerWebLuciHubSubtitle,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RouterWebScreen(
+                        initialTarget: RouterWebTarget.luci,
+                      ),
                     ),
                   ),
                 ),

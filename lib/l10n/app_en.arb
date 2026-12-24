@@ -949,5 +949,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "routerWebLuciTitle": "Full LuCI Admin",
+  "routerWebLuciHubSubtitle": "Manage all router plugins and advanced OpenWrt settings",
+  "routerWebZashboardTitle": "Zashboard",
+  "routerWebTargetLuci": "LuCI",
+  "routerWebTargetZashboard": "Zashboard",
+  "routerWebBack": "Back",
+  "routerWebForward": "Forward",
+  "routerWebReload": "Reload",
+  "routerWebOpenExternal": "Open in browser",
+  "routerWebOpenExternalFailed": "Could not open external browser",
+  "routerWebNoSession": "Connect to a router to open its web interface.",
+  "routerWebLoadErrorTitle": "Page failed to load"
 }

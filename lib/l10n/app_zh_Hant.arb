@@ -578,5 +578,17 @@
   "clashInvalidPort": "請輸入有效連接埠（1–65535）",
   "clashSettingsSaved": "設定已儲存",
   "clashNoProxyGroups": "未取得策略組",
-  "clashSelectedNode": "已切換至 {node}"
+  "clashSelectedNode": "已切換至 {node}",
+  "routerWebLuciTitle": "完整 LuCI 後台",
+  "routerWebLuciHubSubtitle": "管理全部路由器外掛與進階 OpenWrt 設定",
+  "routerWebZashboardTitle": "Zashboard",
+  "routerWebTargetLuci": "LuCI",
+  "routerWebTargetZashboard": "Zashboard",
+  "routerWebBack": "上一頁",
+  "routerWebForward": "下一頁",
+  "routerWebReload": "重新整理",
+  "routerWebOpenExternal": "在瀏覽器中開啟",
+  "routerWebOpenExternalFailed": "無法開啟外部瀏覽器",
+  "routerWebNoSession": "請先連線路由器再開啟網頁後台。",
+  "routerWebLoadErrorTitle": "頁面載入失敗"
 }

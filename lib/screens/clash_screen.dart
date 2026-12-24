@@ -9,6 +9,7 @@ import 'package:luci_mobile/l10n/luci_localizations.dart';
 import 'package:luci_mobile/models/clash_models.dart';
 import 'package:luci_mobile/models/router_capabilities.dart';
 import 'package:luci_mobile/screens/clash_settings_sheet.dart';
+import 'package:luci_mobile/screens/router_web_screen.dart';
 import 'package:luci_mobile/state/clash_notifier.dart';
 import 'package:luci_mobile/state/feature_providers.dart';
 import 'package:luci_mobile/utils/format_bytes.dart';
@@ -161,6 +162,20 @@ class _ClashScreenState extends ConsumerState<ClashScreen> {
       appBar: AdaptiveAppBar(
         title: l10n.clashTitle,
         actions: [
+          AdaptiveAppBarAction(
+            iosSymbol: 'globe',
+            icon: Icons.public,
+            semanticLabel: l10n.routerWebZashboardTitle,
+            onPressed: () => unawaited(
+              Navigator.of(context).push(
+                PageRouteBuilder<void>(
+                  pageBuilder: (_, _, _) => const RouterWebScreen(
+                    initialTarget: RouterWebTarget.zashboard,
+                  ),
+                ),
+              ),
+            ),
+          ),
           AdaptiveAppBarAction(
             iosSymbol: 'gearshape',
             icon: Icons.tune,

@@ -578,5 +578,17 @@
   "clashInvalidPort": "Enter a valid port (1–65535)",
   "clashSettingsSaved": "Settings saved",
   "clashNoProxyGroups": "No proxy groups reported",
-  "clashSelectedNode": "Switched to {node}"
+  "clashSelectedNode": "Switched to {node}",
+  "routerWebLuciTitle": "Full LuCI Admin",
+  "routerWebLuciHubSubtitle": "Manage all router plugins and advanced OpenWrt settings",
+  "routerWebZashboardTitle": "Zashboard",
+  "routerWebTargetLuci": "LuCI",
+  "routerWebTargetZashboard": "Zashboard",
+  "routerWebBack": "Back",
+  "routerWebForward": "Forward",
+  "routerWebReload": "Reload",
+  "routerWebOpenExternal": "Open in browser",
+  "routerWebOpenExternalFailed": "Could not open external browser",
+  "routerWebNoSession": "Connect to a router to open its web interface.",
+  "routerWebLoadErrorTitle": "Page failed to load"
 }
