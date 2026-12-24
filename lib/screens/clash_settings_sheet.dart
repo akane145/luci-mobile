@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Router;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:luci_mobile/design/luci_design_system.dart';

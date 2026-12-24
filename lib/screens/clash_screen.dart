@@ -342,7 +342,7 @@ class _ClashScreenState extends ConsumerState<ClashScreen> {
                   AdaptiveButton(
                     label: l10n.serviceStart,
                     materialIcon: Icons.play_arrow,
-                    sfSymbol: 'play.fill',
+                    sfSymbol: const SFSymbol('play.fill'),
                     size: AdaptiveButtonSize.small,
                     style: AdaptiveButtonStyle.filled,
                     onPressed: _serviceBusy
@@ -352,7 +352,7 @@ class _ClashScreenState extends ConsumerState<ClashScreen> {
                 AdaptiveButton(
                   label: l10n.serviceRestart,
                   materialIcon: Icons.refresh,
-                  sfSymbol: 'arrow.clockwise',
+                  sfSymbol: const SFSymbol('arrow.clockwise'),
                   size: AdaptiveButtonSize.small,
                   style: AdaptiveButtonStyle.tinted,
                   onPressed: _serviceBusy
@@ -363,7 +363,7 @@ class _ClashScreenState extends ConsumerState<ClashScreen> {
                   AdaptiveButton(
                     label: l10n.serviceStop,
                     materialIcon: Icons.stop,
-                    sfSymbol: 'stop.fill',
+                    sfSymbol: const SFSymbol('stop.fill'),
                     size: AdaptiveButtonSize.small,
                     style: AdaptiveButtonStyle.bordered,
                     color: scheme.error,
@@ -411,7 +411,7 @@ class _ClashScreenState extends ConsumerState<ClashScreen> {
           AdaptiveButton(
             label: l10n.clashConfigure,
             materialIcon: Icons.tune,
-            sfSymbol: 'gearshape',
+            sfSymbol: const SFSymbol('gearshape'),
             size: AdaptiveButtonSize.small,
             style: AdaptiveButtonStyle.tinted,
             onPressed: () => unawaited(showClashSettingsSheet(context)),

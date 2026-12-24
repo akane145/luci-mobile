@@ -262,7 +262,7 @@ class ClashApiService {
 
     return [
       for (final name in orderedNames)
-        if (buildGroup(name) case final group?) group,
+        ?buildGroup(name),
     ];
   }
 
