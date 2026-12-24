@@ -4,6 +4,9 @@ import 'package:luci_mobile/services/interfaces/api_service_interface.dart';
 import 'package:luci_mobile/utils/logger.dart';
 import 'package:luci_mobile/state/router_session.dart';
 
+/// Result of a Wake-on-LAN attempt via `/usr/bin/etherwake`.
+enum WolOutcome { sent, permissionDenied, invalidMac, failed }
+
 /// Sends a wake-on-LAN packet from the router.
 ///
 /// From the router, not the phone: a magic packet has to reach the target's
@@ -79,16 +82,41 @@ class WolService {
 
   /// Returns false when the router refused or the MAC is unusable.
   ///
-  /// [device] defaults to what [configuredInterface] reports.
-  Future<bool> wake(RouterSession session, String mac, {String? device}) async {
+  /// [device] defaults to what [configuredInterface] reports, then
+  /// [fallbackInterface] when provided.
+  Future<bool> wake(
+    RouterSession session,
+    String mac, {
+    String? device,
+    String? fallbackInterface,
+  }) async {
+    final outcome = await wakeDetailed(
+      session,
+      mac,
+      device: device,
+      fallbackInterface: fallbackInterface,
+    );
+    return outcome == WolOutcome.sent;
+  }
+
+  /// Sends a magic packet and distinguishes permission refusals (ubus status 6)
+  /// from other failures so the UI can give actionable feedback.
+  Future<WolOutcome> wakeDetailed(
+    RouterSession session,
+    String mac, {
+    String? device,
+    String? fallbackInterface,
+  }) async {
     final normalised = normaliseMac(mac);
-    if (normalised == null) return false;
+    if (normalised == null) return WolOutcome.invalidMac;
     device ??= await configuredInterface(session);
+    if (device == null || device.isEmpty) {
+      device = fallbackInterface;
+    }
 
     // `call` throws RpcException for an RPC-level refusal — most often the
     // ACL not granting exec on this path — so catching it here is what makes
-    // the documented `false` reachable instead of an exception escaping past
-    // it.
+    // the documented outcome reachable instead of an exception escaping.
     final dynamic result;
     try {
       result = await _api.call(
@@ -104,15 +132,17 @@ class WolService {
       );
     } on RpcException catch (e, stack) {
       Logger.exception('etherwake was refused', e, stack);
-      return false;
+      return e.isAccessDenied ? WolOutcome.permissionDenied : WolOutcome.failed;
     }
-    if (result is! List || result.isEmpty || result.first != 0) return false;
+    if (result is! List || result.isEmpty) return WolOutcome.failed;
+    if (result.first == 6) return WolOutcome.permissionDenied;
+    if (result.first != 0) return WolOutcome.failed;
     final data = result.length > 1 ? result[1] : null;
     // `-D` was passed so etherwake would say what it sent; a reply with no
     // exit status at all means nothing ran that we can vouch for, and this
     // return value is the only signal the user gets - nothing acknowledges
     // a magic packet.
-    if (data is! Map) return false;
-    return data['code'] == 0;
+    if (data is! Map) return WolOutcome.failed;
+    return data['code'] == 0 ? WolOutcome.sent : WolOutcome.failed;
   }
 }

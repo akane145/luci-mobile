@@ -275,4 +275,75 @@ void main() {
     );
     expect(ClientPresence.nameScore(''), ClientPresence.nameScore('N/A'));
   });
+
+  group('ARP-only static-IP client discovery', () {
+    test('adds reachable and stale neighbours absent from DHCP leases', () {
+      final clients = <String, Client>{
+        'AA:BB:CC:00:00:01': Client(
+          ipAddress: '192.168.5.10',
+          macAddress: 'aa:bb:cc:00:00:01',
+          hostname: 'dhcp-host',
+        ),
+      };
+      const presence = ClientPresence(
+        hostHints: {
+          'AA:BB:CC:00:00:02': {'name': 'unraid-nas'},
+        },
+        neighbours: [
+          Neighbour(
+            ip: '192.168.5.10',
+            mac: 'AA:BB:CC:00:00:01',
+            state: NeighbourState.present,
+          ),
+          Neighbour(
+            ip: '192.168.5.220',
+            mac: 'AA:BB:CC:00:00:02',
+            state: NeighbourState.present,
+          ),
+          Neighbour(
+            ip: '192.168.5.236',
+            mac: 'AA:BB:CC:00:00:03',
+            state: NeighbourState.unconfirmed,
+          ),
+          Neighbour(
+            ip: '192.168.5.250',
+            mac: 'AA:BB:CC:00:00:04',
+            state: NeighbourState.gone,
+          ),
+          Neighbour(ip: '192.168.5.251', state: NeighbourState.present),
+        ],
+      );
+
+      ClientPresence.mergeNeighbourClients(clients, presence);
+
+      expect(clients.keys, {
+        'AA:BB:CC:00:00:01',
+        'AA:BB:CC:00:00:02',
+        'AA:BB:CC:00:00:03',
+      });
+      expect(clients['AA:BB:CC:00:00:02']!.hostname, 'unraid-nas');
+      expect(clients['AA:BB:CC:00:00:02']!.ipAddress, '192.168.5.220');
+      expect(clients['AA:BB:CC:00:00:02']!.isOnline, isTrue);
+      expect(clients['AA:BB:CC:00:00:03']!.hostname, 'Unknown');
+      expect(clients['AA:BB:CC:00:00:03']!.isOnline, isNull);
+    });
+
+    test('filters out WAN interfaces and prefers REACHABLE over STALE', () {
+      final table = ClientPresence.parseNeighbours('''
+100.64.0.1 dev eth0 lladdr 00:11:22:33:44:01 REACHABLE
+203.0.113.1 dev wan lladdr 00:11:22:33:44:02 REACHABLE
+192.168.5.99 dev br-lan lladdr aa:bb:cc:00:00:10 STALE
+192.168.5.220 dev br-lan lladdr aa:bb:cc:00:00:10 REACHABLE
+''');
+      final clients = <String, Client>{};
+      ClientPresence.mergeNeighbourClients(
+        clients,
+        ClientPresence(neighbours: table),
+      );
+
+      expect(clients.keys, {'AA:BB:CC:00:00:10'});
+      expect(clients['AA:BB:CC:00:00:10']!.ipAddress, '192.168.5.220');
+      expect(clients['AA:BB:CC:00:00:10']!.isOnline, isTrue);
+    });
+  });
 }

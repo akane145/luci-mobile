@@ -1,0 +1,140 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      split_per_abi:
+        description: 'Build split-per-abi APKs (arm64-v8a / armeabi-v7a / x86_64)'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - '.router/**'
+      - 'fastlane/**'
+    tags:
+      - 'v*'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - '.router/**'
+      - 'fastlane/**'
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android-apk:
+    name: Analyze, Test & Build Android APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set Up Java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle and Caching
+        uses: gradle/actions/setup-gradle@6cfc8b8e8bb586cc164bef1c478c1eea3a4d6a19 # v3
+        with:
+          cache-read-only: false
+
+      - name: Set Up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.1'
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Verify Formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze Project Source
+        run: flutter analyze --fatal-infos
+
+      - name: Enforce Platform UI Seam
+        run: dart tool/platform_ui_lint.dart
+
+      - name: Run Tests
+        run: flutter test
+
+      - name: Disable jni GNU build-id
+        run: |
+          if ls ${PUB_CACHE}/hosted/*/jni-*/src/CMakeLists.txt >/dev/null 2>&1; then
+            sed -i -e 's/-Wl,/-Wl,--build-id=none,/' ${PUB_CACHE}/hosted/*/jni-*/src/CMakeLists.txt
+          fi
+
+      # Signing strategy:
+      # - When ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PROPERTIES_BASE64 secrets
+      #   are configured, APKs are signed with your fixed release keystore so
+      #   future releases upgrade in-place without uninstalling or losing data.
+      # - Otherwise, android/app/build.gradle.kts falls back to the debug
+      #   keystore so the release APK stays directly installable on Android.
+      - name: Configure Signing Keystore (Optional)
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_PROPERTIES_BASE64: ${{ secrets.ANDROID_KEY_PROPERTIES_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEY_PROPERTIES_BASE64" ]; then
+            echo "Using fixed release keystore from repository secrets (supports in-place upgrades)."
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/luci_mobile_keystore.jks
+            echo "$ANDROID_KEY_PROPERTIES_BASE64" | base64 --decode > key.properties
+          else
+            echo "::notice::ANDROID_KEYSTORE_BASE64 / ANDROID_KEY_PROPERTIES_BASE64 not set; falling back to debug-signed release APK. Configure those secrets later for fixed signing and seamless in-place upgrades."
+          fi
+
+      - name: Build Android Release APK
+        run: |
+          if [ "${{ inputs.split_per_abi }}" = "false" ]; then
+            flutter build apk --release
+          else
+            flutter build apk --release --split-per-abi
+          fi
+
+      - name: Prepare Named APK Artifacts
+        run: |
+          mkdir -p dist-apk
+          SHORT_SHA="${GITHUB_SHA::7}"
+          for f in build/app/outputs/flutter-apk/*.apk; do
+            base="$(basename "$f" .apk)"
+            cp "$f" "dist-apk/luci-clash-${base}-${SHORT_SHA}.apk"
+          done
+          ls -lh dist-apk/
+
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: luci-clash-android-apk-${{ github.run_number }}
+          path: dist-apk/*.apk
+          retention-days: 30
+
+      - name: Publish Release Assets (Tag Builds)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1
+        with:
+          artifacts: 'dist-apk/*.apk'
+          tag: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          generateReleaseNotes: true
+          allowUpdates: true
+          makeLatest: true

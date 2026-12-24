@@ -169,4 +169,34 @@ void main() {
       ]);
     });
   });
+
+  group('fallback interface and permission reporting', () {
+    test('uses fallbackInterface when etherwake UCI is absent', () async {
+      final api = _ConfigApi()
+        ..readError = const RpcException(
+          object: 'uci',
+          method: 'get',
+          status: 4,
+        );
+
+      final outcome = await WolService(api).wakeDetailed(
+        session,
+        'aa:bb:cc:dd:ee:ff',
+        fallbackInterface: 'br-lan',
+      );
+      expect(outcome, WolOutcome.sent);
+      expect(api.sentParams, ['-D', '-i', 'br-lan', 'aa:bb:cc:dd:ee:ff']);
+    });
+
+    test('reports permissionDenied on ubus status 6', () async {
+      final api = _ConfigApi()..execReply = [6];
+
+      final outcome = await WolService(api).wakeDetailed(
+        session,
+        'aa:bb:cc:dd:ee:ff',
+        fallbackInterface: 'br-lan',
+      );
+      expect(outcome, WolOutcome.permissionDenied);
+    });
+  });
 }

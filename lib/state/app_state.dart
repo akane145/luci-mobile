@@ -3424,6 +3424,7 @@ class AppState extends ChangeNotifier {
       );
       if (token != _sessionToken) return const [];
       _applyPresence(clientMap, presence, normalizedWireless);
+      ClientPresence.mergeNeighbourClients(clientMap, presence);
 
       // Enrich with GL.iNet data
       _enrichClientsWithGlInet(clientMap);
