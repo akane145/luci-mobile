@@ -169,9 +169,7 @@ class ClashOverviewNotifier extends AsyncNotifier<ClashOverview?> {
       for (final g in latest.groups)
         if (g.name == group)
           g.copyWith(
-            delays: {
-              for (final member in g.all) member: tested[member],
-            },
+            delays: {for (final member in g.all) member: tested[member]},
           )
         else
           g,

@@ -17,12 +17,7 @@ enum NeighbourState {
 
 @immutable
 class Neighbour {
-  const Neighbour({
-    required this.ip,
-    required this.state,
-    this.mac,
-    this.dev,
-  });
+  const Neighbour({required this.ip, required this.state, this.mac, this.dev});
 
   final String ip;
 

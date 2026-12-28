@@ -41,16 +41,26 @@ ResponseBody _jsonResponse(Object body, {int status = 200}) {
 void main() {
   group('ClashApiService URL handling', () {
     test('extracts host from IPv4, IPv4:port, IPv6, and full URLs', () {
-      expect(ClashApiService.buildBaseUrl('192.168.5.1', 9090),
-          'http://192.168.5.1:9090');
-      expect(ClashApiService.buildBaseUrl('192.168.5.1:443', 9090),
-          'http://192.168.5.1:9090');
-      expect(ClashApiService.buildBaseUrl('https://192.168.5.1:8443', 9090),
-          'http://192.168.5.1:9090');
-      expect(ClashApiService.buildBaseUrl('[fd00::1]:443', 9090),
-          'http://[fd00::1]:9090');
-      expect(ClashApiService.buildBaseUrl('fd00::1', 9090),
-          'http://[fd00::1]:9090');
+      expect(
+        ClashApiService.buildBaseUrl('192.168.5.1', 9090),
+        'http://192.168.5.1:9090',
+      );
+      expect(
+        ClashApiService.buildBaseUrl('192.168.5.1:443', 9090),
+        'http://192.168.5.1:9090',
+      );
+      expect(
+        ClashApiService.buildBaseUrl('https://192.168.5.1:8443', 9090),
+        'http://192.168.5.1:9090',
+      );
+      expect(
+        ClashApiService.buildBaseUrl('[fd00::1]:443', 9090),
+        'http://[fd00::1]:9090',
+      );
+      expect(
+        ClashApiService.buildBaseUrl('fd00::1', 9090),
+        'http://[fd00::1]:9090',
+      );
     });
   });
 
@@ -61,10 +71,7 @@ void main() {
       );
       final dio = Dio()..httpClientAdapter = adapter;
 
-      final noSecret = ClashApiService(
-        hostWithPort: '192.168.5.1',
-        dio: dio,
-      );
+      final noSecret = ClashApiService(hostWithPort: '192.168.5.1', dio: dio);
       final version = await noSecret.fetchVersion();
       expect(version.version, 'v1.19.0');
       expect(version.meta, isTrue);

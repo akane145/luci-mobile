@@ -145,9 +145,8 @@ void main() {
 
   test('updateLanAclRule returns false when reload fails', () async {
     final api = _ClashMockApi()..rcInitResult = false;
-    final reloaded = await ClashUciService(
-      api,
-    ).updateLanAclRule(session, section: 'acl_nas', proxy: true);
+    final reloaded = await ClashUciService(api)
+        .updateLanAclRule(session, section: 'acl_nas', proxy: true);
 
     expect(reloaded, isFalse);
   });

@@ -121,10 +121,7 @@ class ClashProxyGroup {
 
   int? delayOf(String proxyName) => delays[proxyName];
 
-  ClashProxyGroup copyWith({
-    String? now,
-    Map<String, int?>? delays,
-  }) {
+  ClashProxyGroup copyWith({String? now, Map<String, int?>? delays}) {
     return ClashProxyGroup(
       name: name,
       type: type,

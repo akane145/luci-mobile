@@ -260,10 +260,7 @@ class ClashApiService {
       orderedNames.add('GLOBAL');
     }
 
-    return [
-      for (final name in orderedNames)
-        ?buildGroup(name),
-    ];
+    return [for (final name in orderedNames) ?buildGroup(name)];
   }
 
   Future<void> selectProxy(String group, String proxy) async {
@@ -409,10 +406,7 @@ class ClashApiService {
     if (status == 401) {
       return const ClashApiException('Unauthorized', statusCode: 401);
     }
-    return ClashApiException(
-      e.message ?? '$op failed',
-      statusCode: status,
-    );
+    return ClashApiException(e.message ?? '$op failed', statusCode: status);
   }
 
   void close() {

@@ -177,9 +177,8 @@ class _ClashSettingsFormState extends ConsumerState<_ClashSettingsForm> {
               padding: const EdgeInsets.only(top: LuciSpacing.xs),
               child: Text(
                 _error!,
-                style: LuciTextStyles.cardSubtitle(
-                  context,
-                ).copyWith(color: scheme.error),
+                style: LuciTextStyles.cardSubtitle(context)
+                    .copyWith(color: scheme.error),
               ),
             ),
         ],

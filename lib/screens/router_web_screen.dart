@@ -320,9 +320,8 @@ class _RouterWebScreenState extends ConsumerState<RouterWebScreen> {
                             label: Text(l10n.routerWebTargetZashboard),
                           ),
                         ],
-                        onChanged: (next) => unawaited(
-                          _switchTarget(next, session, clashPort),
-                        ),
+                        onChanged: (next) =>
+                            unawaited(_switchTarget(next, session, clashPort)),
                       ),
                     ),
                   ),

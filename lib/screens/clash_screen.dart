@@ -247,8 +247,7 @@ class _ClashScreenState extends ConsumerState<ClashScreen> {
     required bool canControlService,
   }) {
     final l10n = context.l10n;
-    final traffic =
-        ref.watch(clashTrafficProvider).value ?? ClashTraffic.zero;
+    final traffic = ref.watch(clashTrafficProvider).value ?? ClashTraffic.zero;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -305,8 +304,7 @@ class _ClashScreenState extends ConsumerState<ClashScreen> {
   }) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final running =
-        overview.serviceStatus?.running ?? overview.isApiReachable;
+    final running = overview.serviceStatus?.running ?? overview.isApiReachable;
     final subtitleParts = <String>[
       running ? l10n.serviceRunning : l10n.serviceStopped,
       ':${overview.settings.port}',
@@ -451,23 +449,15 @@ class _ClashScreenState extends ConsumerState<ClashScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.clashModeSection,
-            style: LuciTextStyles.cardTitle(context),
-          ),
+          Text(l10n.clashModeSection, style: LuciTextStyles.cardTitle(context)),
           const SizedBox(height: LuciSpacing.sm),
           SizedBox(
             width: double.infinity,
             child: AdaptiveValueSegmentedControl<String>(
               value: mode,
-              onChanged: _modeBusy
-                  ? null
-                  : (next) => unawaited(_setMode(next)),
+              onChanged: _modeBusy ? null : (next) => unawaited(_setMode(next)),
               segments: [
-                AdaptiveSegment(
-                  value: 'rule',
-                  label: Text(l10n.clashModeRule),
-                ),
+                AdaptiveSegment(value: 'rule', label: Text(l10n.clashModeRule)),
                 AdaptiveSegment(
                   value: 'global',
                   label: Text(l10n.clashModeGlobal),
@@ -687,8 +677,7 @@ class _ClashScreenState extends ConsumerState<ClashScreen> {
           AdaptiveSwitch(
             value: rule.enabled,
             semanticLabel: rule.name,
-            onChanged: (next) =>
-                unawaited(_updateLanAcl(rule, enabled: next)),
+            onChanged: (next) => unawaited(_updateLanAcl(rule, enabled: next)),
           ),
       ],
     );
