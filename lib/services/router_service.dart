@@ -46,6 +46,7 @@ class RouterService {
     final wasActive = _selectedRouter?.id == id;
     _routers.removeWhere((r) => r.id == id);
     await _secureStorageService.saveRouters(_routers);
+    await _secureStorageService.deleteClashSecret(id);
 
     if (wasActive) {
       if (_routers.isNotEmpty) {

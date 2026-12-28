@@ -307,19 +307,33 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
     final session = ref.read(sessionProvider);
     final wol = ref.read(wolServiceProvider);
     if (session == null || wol == null) return;
+    final fallbackInterface =
+        ref.read(appStateProvider).selectedRouter?.wolInterface ?? 'br-lan';
 
     setState(() => _wakeBusy = true);
     final l10n = context.l10n;
     try {
-      final sent = await wol.wake(session, mac);
+      final outcome = await wol.wakeDetailed(
+        session,
+        mac,
+        fallbackInterface: fallbackInterface,
+      );
       if (!mounted) return;
       // Nothing acknowledges a magic packet, so the wording promises only
       // that it was sent — not that anything woke up.
-      AdaptiveSnackBar.show(
-        context,
-        message: sent ? l10n.wakeSent : l10n.wakeFailed,
-        type: sent ? AdaptiveSnackBarType.success : AdaptiveSnackBarType.error,
-      );
+      final (message, type) = switch (outcome) {
+        WolOutcome.sent => (l10n.wakeSent, AdaptiveSnackBarType.success),
+        WolOutcome.permissionDenied => (
+          l10n.wakePermissionDenied,
+          AdaptiveSnackBarType.error,
+        ),
+        WolOutcome.invalidMac => (
+          l10n.wakeNeedsMac,
+          AdaptiveSnackBarType.error,
+        ),
+        WolOutcome.failed => (l10n.wakeFailed, AdaptiveSnackBarType.error),
+      };
+      AdaptiveSnackBar.show(context, message: message, type: type);
     } catch (e) {
       if (!mounted) return;
       AdaptiveSnackBar.show(

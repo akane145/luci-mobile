@@ -1,4 +1,8 @@
 class Router {
+  static const int defaultClashPort = 9090;
+  static const String defaultClashServiceName = 'clashoo';
+  static const String defaultWolInterface = 'br-lan';
+
   final String id;
   final String ipAddress;
   final String username;
@@ -8,6 +12,9 @@ class Router {
   final String? alternateAddress;
   final bool? alternateUseHttps;
   final int activeAddressIndex;
+  final int clashPort;
+  final String clashServiceName;
+  final String wolInterface;
 
   Router({
     required this.id,
@@ -19,6 +26,9 @@ class Router {
     this.alternateAddress,
     this.alternateUseHttps,
     this.activeAddressIndex = 0,
+    this.clashPort = defaultClashPort,
+    this.clashServiceName = defaultClashServiceName,
+    this.wolInterface = defaultWolInterface,
   });
 
   /// The address currently in use (based on last successful connection).
@@ -63,7 +73,27 @@ class Router {
           : json['alternateUseHttps'] == true ||
                 json['alternateUseHttps'] == 'true',
       activeAddressIndex: json['activeAddressIndex'] as int? ?? 0,
+      clashPort: _parsePort(json['clashPort']) ?? defaultClashPort,
+      clashServiceName:
+          _parseNonEmpty(json['clashServiceName']) ?? defaultClashServiceName,
+      wolInterface: _parseNonEmpty(json['wolInterface']) ?? defaultWolInterface,
     );
+  }
+
+  static int? _parsePort(dynamic value) {
+    final parsed = value is int
+        ? value
+        : value is String
+        ? int.tryParse(value.trim())
+        : null;
+    if (parsed == null || parsed < 1 || parsed > 65535) return null;
+    return parsed;
+  }
+
+  static String? _parseNonEmpty(dynamic value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   Map<String, dynamic> toJson() => {
@@ -76,6 +106,10 @@ class Router {
     if (alternateAddress != null) 'alternateAddress': alternateAddress,
     if (alternateUseHttps != null) 'alternateUseHttps': alternateUseHttps,
     if (activeAddressIndex != 0) 'activeAddressIndex': activeAddressIndex,
+    if (clashPort != defaultClashPort) 'clashPort': clashPort,
+    if (clashServiceName != defaultClashServiceName)
+      'clashServiceName': clashServiceName,
+    if (wolInterface != defaultWolInterface) 'wolInterface': wolInterface,
   };
 
   Router copyWith({
@@ -88,6 +122,9 @@ class Router {
     String? alternateAddress,
     bool? alternateUseHttps,
     int? activeAddressIndex,
+    int? clashPort,
+    String? clashServiceName,
+    String? wolInterface,
     bool clearAlternate = false,
   }) {
     return Router(
@@ -106,6 +143,9 @@ class Router {
       activeAddressIndex: clearAlternate
           ? 0
           : activeAddressIndex ?? this.activeAddressIndex,
+      clashPort: clashPort ?? this.clashPort,
+      clashServiceName: clashServiceName ?? this.clashServiceName,
+      wolInterface: wolInterface ?? this.wolInterface,
     );
   }
 }

@@ -232,6 +232,26 @@ class Client {
     );
   }
 
+  /// Creates a Client from a kernel ARP neighbour entry (static-IP devices
+  /// without a DHCP lease, such as mesh APs or NAS hosts).
+  factory Client.fromNeighbour({
+    required String ipAddress,
+    required String macAddress,
+    String? hostname,
+    bool? isOnline,
+  }) {
+    final trimmedName = hostname?.trim();
+    return Client(
+      ipAddress: ipAddress,
+      macAddress: macAddress,
+      hostname: (trimmedName == null || trimmedName.isEmpty)
+          ? 'Unknown'
+          : trimmedName,
+      connectionType: ConnectionType.wired,
+      isOnline: isOnline,
+    );
+  }
+
   // Get formatted lease time (e.g., "2d 4h 30m")
   String get formattedLeaseTime {
     if (leaseTime == null || leaseTime == 0) return 'Unlimited';

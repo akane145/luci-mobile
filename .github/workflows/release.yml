@@ -29,6 +29,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           generateReleaseNotes: true
           makeLatest: true
+          skipIfReleaseExists: true
 
   build-android:
     name: Build Android

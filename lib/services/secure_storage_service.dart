@@ -12,6 +12,7 @@ class SecureStorageService {
   static const String _routersKey = 'routers';
   static const String _selectedRouterKey = 'selectedRouterId';
   static const String _signedOutKey = 'signedOut';
+  static const String _clashSecretPrefix = 'clash_secret_';
 
   // Single source of truth for session credential keys: read, write and
   // clear paths all reference these constants so a new key cannot be added
@@ -148,9 +149,44 @@ class SecureStorageService {
       final routers = await getRouters();
       final updated = routers.where((r) => r.id != id).toList();
       await saveRouters(updated);
+      await deleteClashSecret(id);
     } catch (e, stack) {
       Logger.exception('Failed to delete router: $id', e, stack);
       rethrow;
+    }
+  }
+
+  Future<String?> getClashSecret(String routerId) async {
+    try {
+      final value = await _storage.read(key: '$_clashSecretPrefix$routerId');
+      if (value == null || value.isEmpty) return null;
+      return value;
+    } catch (e, stack) {
+      Logger.exception('Failed to read Clash secret for $routerId', e, stack);
+      return null;
+    }
+  }
+
+  Future<void> saveClashSecret(String routerId, String? secret) async {
+    try {
+      final key = '$_clashSecretPrefix$routerId';
+      final trimmed = secret?.trim();
+      if (trimmed == null || trimmed.isEmpty) {
+        await _storage.delete(key: key);
+      } else {
+        await _storage.write(key: key, value: trimmed);
+      }
+    } catch (e, stack) {
+      Logger.exception('Failed to save Clash secret for $routerId', e, stack);
+      rethrow;
+    }
+  }
+
+  Future<void> deleteClashSecret(String routerId) async {
+    try {
+      await _storage.delete(key: '$_clashSecretPrefix$routerId');
+    } catch (e, stack) {
+      Logger.exception('Failed to delete Clash secret for $routerId', e, stack);
     }
   }
 
